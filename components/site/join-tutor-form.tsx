@@ -5,79 +5,66 @@ import Link from 'next/link'
 import { CheckCircle2, MessageCircle, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-const WHATSAPP_NUMBER = '916302267422'
-const WHATSAPP_API_URL = 'https://wa.me/' // Using standard WhatsApp Web URL
-
 const fieldClass =
   'w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-brand focus:ring-2 focus:ring-brand/20'
 
 function Field({
   label,
   htmlFor,
-  optional,
   children,
   full,
 }: {
   label: string
   htmlFor: string
-  optional?: boolean
   children: React.ReactNode
   full?: boolean
 }) {
   return (
     <div className={`flex flex-col gap-1.5 ${full ? 'sm:col-span-2' : ''}`}>
-      <label htmlFor={htmlFor} className="text-sm font-medium text-brand">
-        {label}
-        {optional ? <span className="ml-1 text-xs font-normal text-muted-foreground">(Optional)</span> : null}
-      </label>
+      <label htmlFor={htmlFor} className="text-sm font-medium text-brand">{label}</label>
       {children}
     </div>
   )
 }
 
-const FIELD_LABELS: Record<string, string> = {
-  fullName: 'Full Name',
-  mobile: 'Mobile Number',
-  email: 'Email',
-  gender: 'Gender',
-  qualification: 'Qualification',
-  experience: 'Experience',
-  subjects: 'Subjects You Teach',
-  classes: 'Classes You Teach',
-  boards: 'Boards You Teach',
-  areas: 'Preferred Teaching Areas',
-  languages: 'Languages Known',
-  timings: 'Available Timings',
-}
+const TUTOR_FIELDS = [
+  ['fullName', 'Full Name'],
+  ['mobile', 'Mobile Number'],
+  ['gender', 'Gender'],
+  ['qualification', 'Qualification'],
+  ['experience', 'Experience'],
+  ['subjects', 'Subjects You Teach'],
+  ['classes', 'Classes You Teach'],
+  ['boards', 'Boards You Teach'],
+  ['areas', 'Preferred Teaching Areas'],
+  ['languages', 'Languages Known'],
+  ['timings', 'Available Timings'],
+] as const
 
 export function JoinTutorForm() {
   const [submitted, setSubmitted] = useState(false)
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const details = TUTOR_FIELDS.map(([name, label]) => {
+      const value = String(data.get(name) ?? '').trim()
+      return `${label}: ${value || 'Not provided'}`
+    })
+    const message = [
+      'Hello Narendar Home Tuitions,',
+      '',
+      'I am interested in joining as a tutor.',
+      '',
+      'Tutor Details:',
+      ...details,
+      '',
+      'Thank you.',
+    ].join('\n')
 
-    try {
-      const form = e.currentTarget
-      const data = new FormData(form)
-
-      const lines = ['*New Tutor Registration*', '']
-      for (const key of Object.keys(FIELD_LABELS)) {
-        const value = (data.get(key) as string | null)?.trim()
-        if (value) {
-          lines.push(`*${FIELD_LABELS[key]}:* ${value}`)
-        }
-      }
-
-      const message = encodeURIComponent(lines.join('\n'))
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`
-      window.open(url, '_blank', 'noopener,noreferrer')
-
-      setSubmitted(true)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (error) {
-      console.error('Form submission error:', error)
-      alert('Failed to submit form. Please try again.')
-    }
+    window.open(`https://wa.me/916304079622?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+    setSubmitted(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (submitted) {
@@ -91,45 +78,10 @@ export function JoinTutorForm() {
           Your details have opened in WhatsApp. Please press send there to complete your registration, and our team
           will contact you if you are shortlisted.
         </p>
-        <div className="mt-2 w-full max-w-md rounded-2xl border border-border bg-secondary/50 p-5 text-center">
-          <p className="text-sm font-medium text-brand">Follow Narendar Home Tuitions on WhatsApp</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Connect with us and get the latest tuition updates and openings.
-          </p>
-          <div className="mt-3 flex flex-col gap-2">
-            <Button
-              render={
-                <a
-                  href="https://chat.whatsapp.com/J4u4XuzhrlD9ZqP1AeCd9h"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-              className="h-11 w-full gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
-            >
-              <MessageCircle className="size-4" />
-              Join Community
-            </Button>
-            <Button
-              render={
-                <a
-                  href="https://whatsapp.com/channel/0029VbDBlOP2f3ETA9ECrP2V"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-              variant="outline"
-              className="h-11 w-full gap-2 rounded-full border-brand/25 px-6 text-sm font-semibold text-brand hover:bg-secondary"
-            >
-              <MessageCircle className="size-4" />
-              Follow Channel
-            </Button>
-          </div>
-        </div>
         <Button
           render={<Link href="/" />}
           variant="outline"
-          className="h-11 rounded-full px-6 text-sm font-semibold"
+          className="mt-2 h-11 rounded-full px-6 text-sm font-semibold"
         >
           Back to Home
         </Button>
@@ -142,49 +94,6 @@ export function JoinTutorForm() {
       onSubmit={handleSubmit}
       className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
     >
-      <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-border bg-secondary/50 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-            <MessageCircle className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-brand">Follow Narendar Home Tuitions on WhatsApp</p>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Join our community and follow our channel to get the latest tuition updates and openings.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            render={
-              <a
-                href="https://chat.whatsapp.com/J4u4XuzhrlD9ZqP1AeCd9h"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-            className="h-11 shrink-0 gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
-          >
-            <MessageCircle className="size-4" />
-            Join Community
-          </Button>
-          <Button
-            render={
-              <a
-                href="https://whatsapp.com/channel/0029VbDBlOP2f3ETA9ECrP2V"
-                target="_blank"
-                rel="noopener noreferrer"
-              />
-            }
-            variant="outline"
-            className="h-11 shrink-0 gap-2 rounded-full border-brand/25 px-6 text-sm font-semibold text-brand hover:bg-secondary"
-          >
-            <MessageCircle className="size-4" />
-            Follow Channel
-          </Button>
-        </div>
-      </div>
-
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Full Name" htmlFor="fullName">
           <input id="fullName" name="fullName" required placeholder="Your full name" className={fieldClass} />
@@ -192,14 +101,9 @@ export function JoinTutorForm() {
         <Field label="Mobile Number" htmlFor="mobile">
           <input id="mobile" name="mobile" type="tel" required placeholder="10-digit mobile number" className={fieldClass} />
         </Field>
-        <Field label="Email" htmlFor="email">
-          <input id="email" name="email" type="email" required placeholder="you@example.com" className={fieldClass} />
-        </Field>
         <Field label="Gender" htmlFor="gender">
           <select id="gender" name="gender" required defaultValue="" className={fieldClass}>
-            <option value="" disabled>
-              Select gender
-            </option>
+            <option value="" disabled>Select gender</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
             <option value="Other">Other</option>
@@ -241,7 +145,7 @@ export function JoinTutorForm() {
         className="mt-6 h-13 w-full gap-2 rounded-full bg-brand text-base font-semibold text-brand-foreground hover:bg-brand/90 sm:w-auto sm:px-10"
       >
         <Send className="size-4" />
-        Submit
+        Submit via WhatsApp
       </Button>
     </form>
   )

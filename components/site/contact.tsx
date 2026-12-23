@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react'
+import { CheckCircle2, MapPin, MessageCircle, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ScrollReveal } from './scroll-reveal'
 import { SectionHeading } from './section-heading'
-import { LOCATION, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_URL } from './site-data'
+import { LOCATION, PHONE_DISPLAY, WHATSAPP_URL } from './site-data'
 
 export function Contact() {
   const [submitted, setSubmitted] = useState(false)
@@ -19,8 +19,19 @@ export function Contact() {
     const subject = String(data.get('subject') || '')
     const message = String(data.get('message') || '')
 
-    const text = `Hi Narendar Home Tuitions Madhapur,%0A%0AName: ${name}%0APhone: ${phone}%0AClass: ${grade}%0ASubject: ${subject}%0AMessage: ${message}`
-    window.open(`https://wa.me/916302267422?text=${text}`, '_blank', 'noopener,noreferrer')
+    const text = [
+      'Hello Narendar Home Tuitions,',
+      '',
+      'I am interested in your home tuition services.',
+      '',
+      'Enquiry Details:',
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Class: ${grade}`,
+      `Subject: ${subject}`,
+      `Message: ${message || 'Not provided'}`,
+    ].join('\n')
+    window.open(`https://wa.me/916304079622?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
     setSubmitted(true)
   }
 
@@ -47,17 +58,6 @@ export function Contact() {
               </p>
 
               <ul className="mt-7 flex flex-col gap-5">
-                <li className="flex items-start gap-4">
-                  <span className="inline-flex size-11 items-center justify-center rounded-xl bg-brand-foreground/10 text-gold">
-                    <Phone className="size-5" />
-                  </span>
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-brand-foreground/70">Call us</p>
-                    <a href={PHONE_TEL} className="text-lg font-semibold hover:text-gold">
-                      {PHONE_DISPLAY}
-                    </a>
-                  </div>
-                </li>
                 <li className="flex items-start gap-4">
                   <span className="inline-flex size-11 items-center justify-center rounded-xl bg-brand-foreground/10 text-gold">
                     <MessageCircle className="size-5" />
@@ -87,13 +87,6 @@ export function Contact() {
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button
-                  render={<a href={PHONE_TEL} />}
-                  className="h-12 flex-1 gap-2 rounded-full bg-gold text-base font-semibold text-gold-foreground hover:bg-gold/90"
-                >
-                  <Phone className="size-4" />
-                  Call Now
-                </Button>
-                <Button
                   render={<a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" />}
                   variant="outline"
                   className="h-12 flex-1 gap-2 rounded-full border-brand-foreground/30 bg-transparent text-base font-semibold text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground"
@@ -115,11 +108,7 @@ export function Contact() {
                   </span>
                   <h3 className="font-serif text-2xl font-semibold text-brand">Thank you!</h3>
                   <p className="max-w-sm text-sm text-muted-foreground">
-                    Your details are ready in WhatsApp. If it didn’t open, please call us directly at{' '}
-                    <a href={PHONE_TEL} className="font-semibold text-brand">
-                      {PHONE_DISPLAY}
-                    </a>
-                    .
+                    Your details are ready in WhatsApp. Please check the WhatsApp tab or app to complete your enquiry.
                   </p>
                   <Button
                     onClick={() => setSubmitted(false)}
@@ -203,8 +192,8 @@ export function Contact() {
                     Get a Free Consultation
                   </Button>
                   <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                    <Mail className="size-3.5" />
-                    We’ll respond within a few hours.
+                    <MessageCircle className="size-3.5" />
+                    We’ll reply on WhatsApp within a few hours.
                   </p>
                 </form>
               )}
